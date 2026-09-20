@@ -31,6 +31,11 @@ export async function deleteUser(login) {
     if (!user) {
       throw { message: `Пользователь с логином '${login}' не существует.`, status: 404 }
     }
+    // Админов удалять нельзя: удалив последнего, можно потерять управление
+    // системой. UI кнопку тоже скрывает, здесь защита от прямых запросов в обход UI
+    if (user.role === personRoles.admin) {
+      throw { message: `Нельзя удалить пользователя с ролью администратора ('${login}')`, status: 403 }
+    }
     // @ts-ignore
     await prisma.User.delete({
       where: {

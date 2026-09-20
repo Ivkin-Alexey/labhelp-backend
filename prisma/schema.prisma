@@ -17,6 +17,7 @@ model User {
   department                String?
   category                  String?
   role                      String
+  isVerified                Boolean @default(false)
   studentsEducationYear     String?
   postGraduateEducationYear String?
 
