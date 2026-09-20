@@ -86,6 +86,11 @@ export async function updateUserData(login, userData) {
     if (!user) {
       throw { message: `Пользователя с логином '${login}' не существует.`, status: 400 }
     }
+    // Роль меняется только миграцией/напрямую в БД: PATCH без фильтрации полей
+    // позволил бы админу понизить другого админа или повысить себя через тело запроса
+    if ('role' in userData) {
+      throw { message: `Поле 'role' нельзя изменять через PATCH. Логин: ${login}`, status: 403 }
+    }
     // @ts-ignore
     await prisma.User.update({
       where: {
